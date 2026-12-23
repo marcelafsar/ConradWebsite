@@ -1,0 +1,11 @@
+// One icon family: 24 px grid, 1.5 px stroke.
+const P = {
+  undo: 'M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3', reset: 'M4 11a8 8 0 1 1 2.3 6M4 5v6h6', save: 'M6 4h12v16l-6-4.5L6 20z', export: 'M12 4v11m-4.5-4L12 15.5 16.5 11M5 20h14', import: 'M12 15V4M7.5 8 12 3.5 16.5 8M5 20h14', copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
+  runs: 'M4 19V5M4 19h16M7.5 15l4-5 3 2.5L20 7', guide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l5.5-3.5z', book: 'M4 5.5C7 4 10 4.5 12 6c2-1.5 5-2 8-.5V19c-3-1.500-6-1-8 .5-2-1.500-5-2-8-.5zM12 6v13.500',
+  left: 'M4 5h16v14H4zM9.500 5v14', right: 'M4 5h16v14H4zM14.500 5v14', chev: 'm8 10 4 4 4-4', close: 'M6 6l12 12M18 6 6 18', check: 'm5 12.500 4.500 4.500L19 7.500', prev: 'm14 6-6 6 6 6', next: 'm10 6 6 6-6 6',
+  section: 'M12 3v18M12 6a7 7 0 1 0 0 12M15.500 6.500v0M18 9v0M19 12v0M18 15v0M15.500 17.500v0', explode: 'M7 13.500h10V18H7zM8.500 8.500h7M10 3.500h4M12 3.500v0M4 10.500l-1.500 1.500L4 13.500M20 10.500l1.500 1.500-1.500 1.500', labels: 'M4 6h8l4 6-4 6H4zM8 12v0', particles: 'M6 8a2 2 0 1 0 0-.01M17 6.500a1.500 1.500 0 1 0 0-.01M15 16a2.500 2.500 0 1 0 0-.01M6.500 17.500a1 1 0 1 0 0-.01', parts: 'M5 6h14M5 12h14M5 18h14M2.500 6v0M2.500 12v0M2.500 18v0', home: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M12 12v0', full: 'M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500', exit: 'M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6',
+  start: 'M6 5v14M19 5.500v13L9 12z', end: 'M18 5v14M5 5.500v13L15 12z', play: 'M8 5v14l11-7z', pause: 'M8 5v14M16 5v14', plus: 'M12 6v12M6 12h12', minus: 'M6 12h12', trash: 'M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13', table: 'M4 5h16v14H4zM4 10h16M4 14.500h16M10 10v9', grow: 'M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v0',
+  model: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', sliders: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 10.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 18.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', compare: 'M5 20V11M11 20V5M17 20v-6M3 20h18',
+}
+export const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`
+export const paint = root => root.querySelectorAll('[data-i]').forEach(e => { e.insertAdjacentHTML('afterbegin', icon(e.dataset.i)); e.removeAttribute('data-i') })

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simulation Lab — AquaTrace</title>
+<meta name="description" content="Simulate galvanic corrosion in the AquaTrace test cell. Change the water, run the experiment and compare modelled results.">
+<style>@view-transition{navigation:auto}</style><!-- inline: it must apply before the first frame -->
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/mark.svg"><link rel="preload" as="image" href="/poster.webp">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-tab="model">
+<header id="bar">
+  <a class="brand" href="../" data-tip="Back to homepage"><img src="/mark.svg" width="22" height="24" alt=""><b>AquaTrace</b></a>
+  <h1>Simulation Lab</h1>
+  <nav aria-label="Workspace">
+    <button id="guideBtn" class="txt" data-i="guide"><span>Guided experiment</span></button>
+    <button id="theoryBtn" class="txt" data-i="book"><span>Model &amp; assumptions</span></button>
+    <i class="sep"></i>
+    <button id="undo" class="ico" data-i="undo" aria-label="Undo" data-tip="Undo"></button>
+    <button id="reset" class="ico" data-i="reset" aria-label="Reset to the reference test" data-tip="Reset to reference test"></button>
+    <button id="runsBtn" class="txt" data-i="runs"><span>Runs</span><em id="runCount"></em></button>
+    <button id="save" class="line"><span>Save run</span></button>
+    <button id="exportBtn" class="solid" popovertarget="exportMenu" data-i="export"><span>Export</span></button>
+  </nav>
+</header>
+
+<main id="lab">
+  <div id="guide" role="region" aria-label="Guided experiment" hidden></div>
+  <aside id="settings" aria-label="Test settings">
+    <div class="head"><h2>Test settings</h2><button class="ico small" id="hideL" data-i="left" aria-label="Hide settings" data-tip="Hide settings"></button><button class="ico small" id="grab" data-i="grow" aria-label="Resize settings"></button></div>
+    <button id="profile" popovertarget="profiles" aria-label="Water profile"><span><b></b><small></small></span></button>
+    <div class="scroll" id="params"></div>
+  </aside>
+
+  <section id="center">
+    <div id="view" aria-label="3D model">
+      <div id="stage"><img id="poster" src="/poster.webp" alt="The AquaTrace corrosion test station: a glass test chamber with probes beside an electronics enclosure"></div>
+      <div id="tags"></div>
+      <button class="ico edge l" id="showL" data-i="left" aria-label="Show settings" data-tip="Show settings"></button>
+      <div class="seg" id="views" role="group" aria-label="Viewpoint"><button data-v="station" aria-pressed="true">Station</button><button data-v="cell" aria-pressed="false">Test cell</button><button data-v="electronics" aria-pressed="false">Electronics</button></div>
+      <button class="ico edge r" id="showR" data-i="right" aria-label="Show measurements" data-tip="Show measurements"></button>
+      <div id="part" hidden></div>
+      <div id="sep" hidden><label for="exp">Separation</label><input type="range" id="exp" min="0" max="1" step="0.005" value="0"><output></output></div>
+      <div id="tools" role="toolbar" aria-label="Model tools">
+        <button data-t="section" data-i="section" aria-pressed="false" aria-label="Cutaway view" data-tip="Cutaway"></button>
+        <button data-t="explode" data-i="explode" aria-pressed="false" aria-label="Exploded view" data-tip="Exploded view"></button><i></i>
+        <button data-t="labels" data-i="labels" aria-pressed="true" aria-label="Component labels" data-tip="Labels"></button>
+        <button id="partsBtn" data-i="parts" popovertarget="partsMenu" aria-label="Parts list" data-tip="Parts list"></button>
+        <button id="layersBtn" data-i="particles" popovertarget="layersMenu" aria-label="Scientific animation" data-tip="Animation layers"></button>
+        <button data-t="run" data-i="pause" aria-label="Pause animation" data-tip="Pause animation"></button><i></i>
+        <button data-t="reset" data-i="home" aria-label="Reset camera" data-tip="Reset camera"></button>
+        <button data-t="full" data-i="full" aria-pressed="false" aria-label="Fullscreen model" data-tip="Fullscreen"></button>
+      </div>
+      <p id="note" role="status" hidden></p>
+    </div>
+    <div id="strip" aria-label="Key results"></div>
+    <section id="analysis" aria-label="Analysis">
+      <div class="bar"><div class="tabs" role="tablist" aria-label="Chart" id="tabs"></div><div class="legend" id="legend"></div><div class="acts"><button class="ico small" id="zin" data-i="plus" aria-label="Zoom in" data-tip="Zoom in"></button><button class="ico small" id="zout" data-i="minus" aria-label="Zoom out" data-tip="Zoom out"></button><button class="ico small" id="tbl" data-i="table" aria-label="Show as table" aria-pressed="false" data-tip="Show as table"></button><button class="ico small" id="max" data-i="grow" aria-label="Expand chart" aria-pressed="false" data-tip="Expand chart"></button></div></div>
+      <div id="plot"><svg id="chart" role="img"></svg><input type="range" id="time" min="0" max="1" step="0.0005" value="1" aria-label="Time in the test"><div id="ctip" hidden></div><div id="alt" hidden></div></div>
+      <div id="transport"><div class="keys"><button class="ico small" id="toStart" data-i="start" aria-label="Jump to start" data-tip="Jump to start"></button><button class="ico small" id="play" data-i="play" aria-label="Play test"></button><button class="ico small" id="toEnd" data-i="end" aria-label="Jump to end" data-tip="Jump to end"></button><button id="speed" aria-label="Playback speed" data-tip="Playback speed">1×</button></div><output id="clock"></output><span id="hint"></span></div>
+    </section>
+  </section>
+
+  <aside id="readout" aria-label="Measurements">
+    <div class="head"><h2>Measurements</h2><span class="src">Modelled</span><button class="ico small" id="hideR" data-i="right" aria-label="Hide measurements" data-tip="Hide measurements"></button></div>
+    <div class="scroll" id="values"></div>
+  </aside>
+  <aside id="runs" aria-label="Saved runs" hidden></aside>
+</main>
+
+<nav id="dock" aria-label="Sections"><button data-tab="model" data-i="model" aria-pressed="true">Model</button><button data-tab="vars" data-i="sliders" aria-pressed="false">Variables</button><button data-tab="results" data-i="runs" aria-pressed="false">Results</button><button data-tab="compare" data-i="compare" aria-pressed="false">Compare</button></nav>
+
+<div id="profiles" class="pop" popover></div><div id="partsMenu" class="pop" popover></div><div id="layersMenu" class="pop" popover></div>
+<div id="exportMenu" class="pop" popover>
+  <button id="dl" data-i="export"><span>Download CSV<small>One row a minute, marked as simulated</small></span></button>
+  <button id="cp" data-i="copy"><span>Copy CSV</span></button><hr>
+  <button id="imp" data-i="import"><span>Import logger data<small>Fit the model to a measured run</small></span></button>
+</div>
+<dialog id="importBox" aria-labelledby="impT"><form method="dialog"><div class="head"><h2 id="impT">Import logger data</h2><button class="ico small" data-i="close" aria-label="Close"></button></div></form>
+  <p>Set the water to match your test first. Then choose a CSV file or paste one run with its header. The model adjusts the still water layer and the film to fit it.</p>
+  <label class="file"><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"><span>Choose a file</span></label>
+  <textarea id="paste" rows="7" aria-label="Logger rows with header" spellcheck="false" placeholder="run_id,timestamp_utc,current_uA,current_sd_uA,ph,tds_ppm,temp_c,pump_on,rf_ohms,fw_version"></textarea>
+  <p id="fitmsg" role="status"></p><div class="row"><button id="unfit" class="line" hidden>Remove measured data</button><button id="fit" class="solid">Fit model to data</button></div></dialog>
+<dialog id="theory" aria-labelledby="thT"><form method="dialog"><div class="head"><h2 id="thT">Model &amp; assumptions</h2><button class="ico small" data-i="close" aria-label="Close"></button></div></form><div class="scroll" id="theoryBody"></div></dialog>
+<div id="tip" role="tooltip" hidden></div><div id="toast" role="status" hidden></div>
+<script type="module" src="./main.js"></script>
+</body></html>
