@@ -5,10 +5,10 @@ import { sig, fix, dur, totalLoss, rateSeries, outputs, FIELDS, withUnit, esc } 
 import { title as runTitle } from './state.js'
 import { icon } from './icons.js'
 const $ = s => document.querySelector(s), clamp = (x, a, b) => Math.min(b, Math.max(a, x))
-const C = { run: 'var(--blue)', base: 'var(--copper)', meas: 'var(--meas)' }
+const C = { run: 'var(--blue)', base: 'var(--pink)', meas: 'var(--meas)' }
 const sampled = r => r._log ??= (() => { const R = rng(7 + Math.round(r.avg * 100)), t = [], s = []; for (let i = 0; i <= 160; i++) { t.push(r.p.hours * i / 160); s.push(sample(r, t[i], R)) } return { t, s } })() // same generator as the CSV export
 const CH = { i: ['Logged current', 'µA', s => s.i], tds: ['Dissolved solids', 'ppm', s => s.tds], pH: ['pH', '', s => s.pH], T: ['Temperature', '°C', s => s.T] }
-const TABS = { current: ['Current', 'Galvanic current', 'µA'], loss: ['Metal loss', 'Cumulative metal loss', 'mg'], rate: ['Rate', 'Penetration rate', 'mm/year'], sensor: ['Sensors', 'Sensor response', ''], sens: ['Sensitivity', 'Effect of each parameter on average current', 'µA'], compare: ['Compare', 'Saved runs', ''] }
+const TABS = { current: ['Current', 'Galvanic current', 'µA'], loss: ['Metal loss', 'Estimated cumulative metal loss', 'mg'], rate: ['Rate', 'Penetration rate', 'mm/year'], sensor: ['Sensors', 'Sensor response', ''], sens: ['Sensitivity', 'Effect of each parameter on average current', 'µA'], compare: ['Compare', 'Saved runs', ''] }
 let tab = 'current', chan = 'i', zoom = [0, 1], geo = null, sens = null, sensT = 0, table = false
 
 const ticks = (lo, hi, n) => { const r = (hi - lo) / n || 1, p = 10 ** Math.floor(Math.log10(r)), s = [1, 2, 2.5, 5, 10].find(k => k * p >= r * .999) * p, o = []; for (let v = Math.ceil(lo / s - 1e-9) * s; v <= hi + s * 1e-6; v += s) o.push(+v.toPrecision(8)); return o }
@@ -53,7 +53,7 @@ export function charts() {
   function cursor(hover) {
     const f = S.p.hours; $('#clock').innerHTML = `<b>${dur(hour())}</b> / ${dur(f)}`; if (!isTime() || table || !geo) return
     time.value = S.frac; time.setAttribute('aria-valuetext', dur(hour())); time.style.setProperty('--v', (S.frac - time.min) / (time.max - time.min || 1))
-    const g = geo, mark = (h, cls) => { if (h < g.x0 - 1e-9 || h > g.x1 + 1e-9) return ''; const x = g.X(h); let o = `<line class="${cls}" x1="${x}" x2="${x}" y1="${g.T - 6}" y2="${g.H - g.B}"/>`; for (const s of g.S) if (!s.dots && h <= s.t.at(-1) * 1.0001) o += `<circle cx="${x}" cy="${g.Y(at({ t: s.t }, s.y, h))}" r="4" fill="${s.c}" stroke="#fff" stroke-width="2"/>`; return o }
+    const g = geo, mark = (h, cls) => { if (h < g.x0 - 1e-9 || h > g.x1 + 1e-9) return ''; const x = g.X(h); let o = `<line class="${cls}" x1="${x}" x2="${x}" y1="${g.T - 6}" y2="${g.H - g.B}"/>`; for (const s of g.S) if (!s.dots && h <= s.t.at(-1) * 1.0001) o += `<circle cx="${x}" cy="${g.Y(at({ t: s.t }, s.y, h))}" r="4" fill="${s.c}" stroke="var(--panel)" stroke-width="2"/>`; return o }
     $('#cur').innerHTML = mark(hour(), 'head') + (hover == null ? '' : mark(hover, 'hair')); tip.hidden = hover == null
     if (hover != null) { tip.innerHTML = `<b>${dur(hover)}</b>` + g.S.slice().reverse().filter(s => hover <= s.t.at(-1) * 1.0001).map(s => { let v = s.dots ? s.y[s.t.reduce((b, t, i) => Math.abs(t - hover) < Math.abs(s.t[b] - hover) ? i : b, 0)] : at({ t: s.t }, s.y, hover); return `<div><i style="background:${s.c}"></i><span>${esc(s.tag ?? s.n)}</span><em>${val(v)} ${unit()}</em></div>` }).join(''); const x = g.X(hover), w = tip.offsetWidth; tip.style.transform = `translate(${clamp(x + 14 + w > g.W ? x - 14 - w : x + 14, 0, g.W - w)}px,${g.T}px)` }
   }

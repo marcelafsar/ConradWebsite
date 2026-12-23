@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import parts from '../parts.json'
+import { wordmark } from '../wordmark.js'
 import { PAIRS, at } from './model.js'
 import { totalLoss, esc } from './params.js'
 import { S, hour } from './state.js'
@@ -10,7 +11,7 @@ import { GROUPS, PARTS, LABELS } from './components.js'
 
 const V = (...a) => new T.Vector3(...a), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x * x * (3 - 2 * x)
 const CX = -45, TOP = 97, CUT = 17 // jar axis, water level, depth of the section plane
-const PAPER = 'vec3(.945,.961,.976)'
+const PAPER = 'vec3(.035,.043,.06)'
 
 export async function createScene(box, tagBox, { onSelect, onFrame }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -33,8 +34,8 @@ export async function createScene(box, tagBox, { onSelect, onFrame }) {
 
   // Materials. Each group owns its copies, so it can be tinted, faded or ghosted alone.
   const M = {
-    shell: { color: 0xe2e6eb, roughness: .5 }, navy: { color: 0x1a2735, roughness: .46 }, band: { color: 0x0b55cf, roughness: .34, metalness: .35 },
-    steel: { color: 0xaeb8c2, roughness: .27, metalness: 1 }, black: { color: 0x18212b, roughness: .38 }, pump: { color: 0x22384f, roughness: .42 },
+    shell: { color: 0xe2e6eb, roughness: .5 }, navy: { color: 0x2c4058, roughness: .46 }, band: { color: 0x0b55cf, roughness: .34, metalness: .35 },
+    steel: { color: 0xaeb8c2, roughness: .27, metalness: 1 }, black: { color: 0x3a4757, roughness: .38 }, pump: { color: 0x35557a, roughness: .42 },
     pcb: { color: 0x0b6a5a, roughness: .5 }, gold: { color: 0xd9a05a, roughness: .3, metalness: 1 }, blue: { color: 0x3f7fd0, roughness: .4 }, chip: { color: 0x12161b, roughness: .55 }, esp: { color: 0x15324f, roughness: .45 },
     nylon: { color: 0xf3f2ec, roughness: .6 }, zinc: { color: 0xa9b3bc, roughness: .42, metalness: .85, clearcoat: .5, clearcoatRoughness: .25 }, copper: { color: 0xc67a50, roughness: .36, metalness: .85, clearcoat: .5, clearcoatRoughness: .25 },
   }
@@ -69,6 +70,9 @@ export async function createScene(box, tagBox, { onSelect, onFrame }) {
       if (parts[i][1] > 30000) { const b = geo[i].boundingBox; o.raycast = (ray, hits) => { const p = ray.ray.intersectBox(b.clone().translate(g.node.position), V()); const d = p?.distanceTo(ray.ray.origin); if (p && d < ray.far) hits.push({ distance: d, point: p, object: o }) } } // dense boards: a box is enough
     }
   }
+
+  // Printed on the tray, so it follows the tray when it moves, dims or is cut open.
+  const mark = await wordmark({ clippingPlanes: clip }); mark.receiveShadow = true; mark.material.onBeforeCompile = s => { s.uniforms.uDim = groups.tray.dim; s.fragmentShader = 'uniform float uDim;\n' + s.fragmentShader.replace('#include <dithering_fragment>', `gl_FragColor.rgb = mix(gl_FragColor.rgb, ${PAPER}, uDim);`) }; groups.tray.node.add(mark)
 
   // Glass: two shells whose opacity follows the viewing angle, so walls read as thick at the edges.
   const glassMat = side => { const m = new T.MeshPhysicalMaterial({ color: 0x8fb0be, roughness: .03, transparent: true, depthWrite: false, side, clippingPlanes: clip, envMapIntensity: 1.25 })
@@ -127,15 +131,15 @@ export async function createScene(box, tagBox, { onSelect, onFrame }) {
   const lead = (c, r, color, o = {}) => { const m = new T.MeshPhysicalMaterial({ color, roughness: .5, transparent: true, ...o }); leadMats.push(m); const t = new T.Mesh(new T.TubeGeometry(c, 120, r, 12), m); t.castShadow = true; leads.add(t); return t }
   const strip = s => curve([[CX + s * 19, s * 8.6, 107], [CX + s * 24, s * 5, 116], [CX + s * 27, 0, 132], [CX + s * 24 + 8, -8 * s, 158], [-3, -8.89 + s * 2.54, 150], [11, -8.89 + s * 2.54, 95], [14, -8.89 + s * 2.54, 54], [20.8, -8.89 + s * 2.54, 43.25]])
   const wz = strip(-1), wc = strip(1); lead(wz, .85, 0x6d7a86); lead(wc, .85, 0xb5562a)
-  lead(curve([[CX, -26, 183], [-39, -26, 199], [-7, -12, 178], [19, 5, 100], [27, 5, 73], [37, 5, 73]]), 1.5, 0x1f2a35, { clippingPlanes: clip }); lead(curve([[-72.5, 14, 170], [-66.5, 14, 186], [-30, 14, 176], [17, 14.5, 104], [27, 14.5, 73], [37, 14.5, 73]]), 1.5, 0x1f2a35)
-  lead(curve([[CX, 26, 205], [CX, 32, 219], [-49, 58, 196], [-58, 84, 60], [-64, 104, 6], [-80, 138, 1.8], [-116, 205, 1.8]]), 1.5, 0x1f2a35)
+  lead(curve([[CX, -26, 183], [-39, -26, 199], [-7, -12, 178], [19, 5, 100], [27, 5, 73], [37, 5, 73]]), 1.5, 0x5a6c80, { clippingPlanes: clip }); lead(curve([[-72.5, 14, 170], [-66.5, 14, 186], [-30, 14, 176], [17, 14.5, 104], [27, 14.5, 73], [37, 14.5, 73]]), 1.5, 0x5a6c80)
+  lead(curve([[CX, 26, 205], [CX, 32, 219], [-49, 58, 196], [-58, 84, 60], [-64, 104, 6], [-80, 138, 1.8], [-116, 205, 1.8]]), 1.5, 0x5a6c80)
 
   // Ground: soft contact shadow, cast shadow and a faint 20 mm grid that fades out.
-  const floor = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.ShadowMaterial({ opacity: .13, color: 0x20344a })); floor.receiveShadow = true; floor.position.z = -.3
+  const floor = new T.Mesh(new T.PlaneGeometry(3000, 3000), new T.ShadowMaterial({ opacity: .5, color: 0x000000 })); floor.receiveShadow = true; floor.position.z = -.3
   const blob = new T.Mesh(new T.PlaneGeometry(420, 340), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { front: { value: 60 } }, vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'varying vec2 p; uniform float front; void main(){ vec2 d = abs(p - vec2(0., (60. - front) / 2.)) - vec2(92., (60. + front) / 2.); float s = length(max(d, 0.)) + min(max(d.x, d.y), 0.); float a = .3 * exp(-max(s, 0.) / 9.) + .13 * exp(-max(s, 0.) / 34.); a *= smoothstep(100., 60., s); gl_FragColor = vec4(.09, .15, .22, a); }' })); blob.position.z = -.2
+    fragmentShader: 'varying vec2 p; uniform float front; void main(){ vec2 d = abs(p - vec2(0., (60. - front) / 2.)) - vec2(92., (60. + front) / 2.); float s = length(max(d, 0.)) + min(max(d.x, d.y), 0.); float a = .3 * exp(-max(s, 0.) / 9.) + .13 * exp(-max(s, 0.) / 34.); a *= smoothstep(100., 60., s); gl_FragColor = vec4(0., 0., 0., a); }' })); blob.position.z = -.2
   const grid = new T.Mesh(new T.PlaneGeometry(1500, 1500), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: {}, vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'varying vec2 p; float g(float s){ vec2 q = p / s, f = abs(fract(q - .5) - .5) / fwidth(q); return 1. - min(min(f.x, f.y), 1.); } void main(){ float a = (g(20.) * .07 + g(100.) * .13) * smoothstep(420., 90., length(p)); gl_FragColor = vec4(.42, .5, .6, a); }' })); grid.position.z = -.4
+    fragmentShader: 'varying vec2 p; float g(float s){ vec2 q = p / s, f = abs(fract(q - .5) - .5) / fwidth(q); return 1. - min(min(f.x, f.y), 1.); } void main(){ float a = (g(20.) * .07 + g(100.) * .13) * smoothstep(420., 90., length(p)); gl_FragColor = vec4(.55, .65, .85, a * 1.5); }' })); grid.position.z = -.4
   floor.renderOrder = -3; blob.renderOrder = -4; grid.renderOrder = -5; scene.add(floor, blob, grid)
 
   // Particles. Small round points with a slight bias towards the camera, so electrons sit on the wire.
@@ -144,11 +148,11 @@ export async function createScene(box, tagBox, { onSelect, onFrame }) {
     const o = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new T.Color(color).convertLinearToSRGB() }, s: { value: size }, px: pxScale, cap: pxCap, b: { value: bias } }, vertexShader: 'attribute float a; varying float vA; uniform float s, px, b, cap; void main(){ vA = a; vec4 m = modelViewMatrix * vec4(position, 1.); m.z += b; gl_Position = projectionMatrix * m; gl_PointSize = clamp(s * px / -m.z, 2.4, cap); }',
       fragmentShader: 'varying float vA; uniform vec3 c; void main(){ float d = length(gl_PointCoord - .5); float k = smoothstep(.5, .36, d) * vA; if (k < .01) discard; gl_FragColor = vec4(mix(c, vec3(1.), smoothstep(.2, .02, length(gl_PointCoord - vec2(.38, .36))) * .5), k); }' })); o.frustumCulled = false; o.renderOrder = 7; scene.add(o); return o }
   const NE = 64, NI = 90, NO = 150, NF = 46, SEG = 10, NA = 22, AS = 28
-  const el = cloud(NE, '#1463E8', 1.9, 2), ions = cloud(NI, '#4c5966', 1.35), oxy = cloud(NO, '#1687A7', 1.5)
+  const el = cloud(NE, '#4D94FF', 1.9, 2), ions = cloud(NI, '#FF6FB5', 1.35), oxy = cloud(NO, '#4CC4E6', 1.5)
   let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, seed = Array.from({ length: 200 }, () => [rnd(), rnd(), rnd(), rnd()])
   const strands = (n, seg, color, depthTest) => { const g = new T.BufferGeometry(), idx = []; g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * (seg + 1) * 3), 3)); g.setAttribute('a', new T.BufferAttribute(new Float32Array(n * (seg + 1)), 1)); for (let i = 0; i < n; i++) for (let j = 0; j < seg; j++) idx.push(i * (seg + 1) + j, i * (seg + 1) + j + 1); g.setIndex(idx)
     const o = new T.LineSegments(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest, uniforms: { c: { value: new T.Color(color).convertLinearToSRGB() } }, vertexShader: 'attribute float a; varying float vA; void main(){ vA = a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying float vA; uniform vec3 c; void main(){ gl_FragColor = vec4(c, vA); }' })); o.frustumCulled = false; o.renderOrder = 7; scene.add(o); return o }
-  const flow = strands(NF, SEG, '#2C7F9B', true), act = strands(NA, AS, '#1463E8', true)
+  const flow = strands(NF, SEG, '#58B9DA', true), act = strands(NA, AS, '#4D94FF', true)
   const put = (o, i, x, y, z, a) => { const p = o.geometry.attributes.position.array; p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z; o.geometry.attributes.a.array[i] = a }
   const edge = t => clamp(Math.min(t, 1 - t) * 9), q3 = V(); let clock = 0, cur = { I: 0, ox: 1, flow: 0, gap: 30, w: 10, i: 0 }
   function particles(dt) { // counts and speeds follow the calculated current, oxygen and flow. Never to scale.

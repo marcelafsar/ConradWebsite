@@ -34,7 +34,7 @@ export function readout() {
   function time() {
     const r = S.run, h = hour(), s = sample(r, h, rng(Math.round(h * 60) + 5)); series.forEach(f => f(h))
     $('#now h3').innerHTML = `At ${dur(h)} <span class="src">Simulated log row</span>`
-    $('#now dl').innerHTML = [['Logged current', s.i.toFixed(1) + ' µA' + (s.clip ? ' (limit)' : '')], ['Loss so far', sig(at(r, totalLoss(r), h)) + ' mg'], ['Dissolved solids', fix(s.tds) + ' ppm' + (r.tds > 1000 ? ' (limit)' : '')], ['pH', s.pH.toFixed(2)], ['Temperature', s.T.toFixed(1) + ' °C']].map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')
+    $('#now dl').innerHTML = [['Logged current', s.i.toFixed(1) + ' µA' + (s.clip ? ' (limit)' : '')], ['Loss so far', sig(at(r, totalLoss(r), h)) + ' mg'], ['Dissolved solids', fix(s.tds) + ' ppm' + (r.tds > 1000 ? ' (limit)' : '')], ['pH (entered by hand)', s.pH.toFixed(2)], ['Temperature', s.T.toFixed(1) + ' °C']].map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')
   }
   on('run', run); on('runs', run); on('time', time); run()
 }

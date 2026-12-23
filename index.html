@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000">
 <style>@view-transition{navigation:auto}</style>
-<title>AquaTrace — Plumbing Corrosion Logger</title>
+<title>Solinas — Plumbing Corrosion Logger</title>
 <meta name="description" content="Explore a student-designed corrosion logger in 3D and simulate how water conditions affect zinc and copper test strips.">
 <link rel="stylesheet" href="/style.css"><link rel="icon" href="/mark.svg">
 </head>
@@ -17,39 +17,55 @@
 <section id="overview">
 <div class="stage">
 <header>
-<a class="brand" href="#overview"><img src="/mark.svg" width="36" height="40" alt="">AquaTrace</a>
-<nav id="navigation"><a href="#overview" class="active">Overview</a><a href="#inside">How it works</a><a href="#mission">Our mission</a></nav>
+<a class="brand" href="#overview"><img src="/mark.svg" width="36" height="40" alt="">Solinas</a>
+<nav id="navigation"><a href="#overview" class="active">Overview</a><a href="#inside">How it works</a><a href="#mission">Our mission</a><a href="#team">Meet the team</a></nav>
 <a class="cta" href="./simulator/index.html">Try simulator <svg><use href="#arrow"/></svg></a>
 <button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 7h20M2 16h20"/></svg></button></header>
-<h1>AquaTrace</h1>
+<h1>Solinas</h1>
 <div class="shadow"></div>
-<div id="viewer" tabindex="0" role="group" aria-label="3D corrosion logger. Drag or use arrow keys to rotate."><img src="/poster.webp" alt="Corrosion logger prototype with a water sample jar and electronics enclosure" id="poster"></div>
+<div id="viewer" tabindex="0" role="group" aria-label="3D corrosion logger. Drag or use arrow keys to rotate."><img src="/poster.webp" alt="3D model of the corrosion logger design with a water sample jar and electronics enclosure" id="poster"></div>
 <div class="intro">
-<div class="label">Conrad Challenge</div>
+<div class="label"><span>Conrad Challenge<br>The Water Challenge</span></div>
 <h2>Tracking corrosion<br>between samples.</h2>
-<p>A continuous corrosion logger for school plumbing.</p>
+<p>A continuous plumbing corrosion logger for communities.</p>
 </div>
 <div class="controls">
 <div class="hint"><svg viewBox="0 0 24 24"><path d="M7 8C-1 10-1 15 10 16m7-8c8 2 7 7-3 8M7 13l3 3-3 3M12 4v8"/></svg> Drag to rotate</div>
 <div class="buttons"><button id="explode"><svg><use href="#layers"/></svg><span>Exploded view</span></button><button id="resetView" aria-label="Reset view" title="Reset view"><svg><use href="#reset"/></svg></button></div>
 </div>
 <a class="scroll" href="#inside"><svg viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>Scroll to explore</a>
-<article id="story">
-<div class="label">Inside the logger</div>
-<h2></h2><p></p>
-<div class="steps"><button data-step="1">01</button><button data-step="2">02</button><button data-step="3">03</button></div>
+<article id="story" aria-label="Inside the logger">
+<svg id="leaders" aria-hidden="true"></svg>
+<ol id="callouts"></ol>
+<div class="steps" role="group" aria-label="Part of the logger"><button data-step="1">Test cell</button><button data-step="2">Water probes</button><button data-step="3">Logger</button></div>
 </article>
 </div>
 <div id="inside"></div>
 </section>
 <section id="mission">
 <div><div class="label">Our mission</div><h2>What happens<br>between tests?</h2></div>
-<div><p>A water sample captures one moment. In a school, water can sit in pipes overnight or through a long break. A single reading can miss how conditions change when the taps start running again.</p>
-<p>Our Conrad Challenge team is designing AquaTrace to help schools see those changes over time. The next step is to compare the logged signal with measured metal loss in controlled tests.</p>
-<p class="note">This prototype studies corrosion in test strips. It cannot measure lead concentration or determine whether water is safe to drink.</p></div>
+<div><p>A water sample captures one moment. Water can sit in pipes overnight or for days at a time. A single reading can miss how conditions change when the taps start running again.</p>
+<p>Our Conrad Challenge team is designing Solinas to help communities see those changes over time. The 3D model shows our current design. It has not been built or measured yet. The next step is to build it, then compare the logged signal with measured metal loss in controlled tests.</p>
+<p class="note">Solinas is designed to track corrosion activity in test strips. It cannot measure lead concentration or determine whether water is safe to drink.</p></div>
 </section>
-<section class="lab"><div class="label">Virtual lab</div><h2>Try a water test.</h2><p>Change the salt level, temperature or pH and compare simulated corrosion currents over time.</p><a class="cta" href="./simulator/index.html">Open simulator <svg><use href="#arrow"/></svg></a></section>
+<section id="team">
+<div class="label">The people</div><h2>Meet the team</h2>
+<!-- To fill in a card: put the photo in public/team/, replace the <svg> with <img src="/team/file-name.jpg" alt="Their name">, then edit the name, role and sentence. -->
+<ul>
+<li><div class="photo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="39" r="17"/><path d="M17 100c0-21 14-34 33-34s33 13 33 34"/></svg></div>
+<h3>Team member 1</h3><p class="role">Role</p><p>One sentence about what they do on the project.</p></li>
+<li><div class="photo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="39" r="17"/><path d="M17 100c0-21 14-34 33-34s33 13 33 34"/></svg></div>
+<h3>Team member 2</h3><p class="role">Role</p><p>One sentence about what they do on the project.</p></li>
+<li><div class="photo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="39" r="17"/><path d="M17 100c0-21 14-34 33-34s33 13 33 34"/></svg></div>
+<h3>Team member 3</h3><p class="role">Role</p><p>One sentence about what they do on the project.</p></li>
+<li><div class="photo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="39" r="17"/><path d="M17 100c0-21 14-34 33-34s33 13 33 34"/></svg></div>
+<h3>Team member 4</h3><p class="role">Role</p><p>One sentence about what they do on the project.</p></li>
+<li><div class="photo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="39" r="17"/><path d="M17 100c0-21 14-34 33-34s33 13 33 34"/></svg></div>
+<h3>Team member 5</h3><p class="role">Role</p><p>One sentence about what they do on the project.</p></li>
+</ul>
+</section>
+<section class="lab"><div class="label">Virtual lab</div><h2>Try a water test.</h2><p>Change the salt level, temperature or pH and compare simulated corrosion currents over time. These are model estimates, not test results.</p><a class="cta" href="./simulator/index.html">Open simulator <svg><use href="#arrow"/></svg></a></section>
 </main>
-<footer><a class="brand" href="#overview"><img src="/mark.svg" width="30" alt="">AquaTrace</a><a href="#overview">Back to top ↑</a></footer>
+<footer><a class="brand" href="#overview"><img src="/mark.svg" width="30" alt="">Solinas</a><a href="#overview">Back to top ↑</a></footer>
 <script type="module" src="/main.js"></script>
 </body></html>
